@@ -1,0 +1,38 @@
+let denemeSayisi = 0;
+
+function ismiKontrolEtVeBasla() {
+    const isimInput = document.getElementById('oyuncu-adi');
+    const isim = isimInput.value.toLowerCase().trim();
+    const hata = document.getElementById('hata-mesaji');
+
+    // 1. Önce Banlı mı diye kontrol et (Local Storage üzerinden)
+    const banBitis = localStorage.getItem('boomer_ban_zamani');
+    if (banBitis && new Date().getTime() < banBitis) {
+        const kalanGun = Math.ceil((banBitis - new Date().getTime()) / (1000 * 60 * 60 * 24));
+        hata.innerText = "İsimde küfür tespit edildiği için " + kalanGun + " GÜN BANLANDINIZ!";
+        hata.style.display = "block";
+        return;
+    }
+
+    // 2. Küfür Kontrolü
+    let küfürVarMi = false;
+    yasakliKelimeler.forEach(kelime => {
+        if (isim.includes(kelime)) küfürVarMi = true;
+    });
+
+    if (küfürVarMi) {
+        denemeSayisi++;
+        
+        if (denemeSayisi >= 1) { // İstersen 3 deneme yapabilirsin ama 1.de banlamak daha sert olur!
+            const besGun = new Date().getTime() + (5 * 24 * 60 * 60 * 1000); // Şu andan itibaren 5 gün
+            localStorage.setItem('boomer_ban_zamani', besGun);
+            
+            hata.innerText = "MAALESEF KÜFÜRLÜ İSİM YAZDINIZ! 5 GÜN BANLANDINIZ.";
+            hata.style.display = "block";
+            isimInput.disabled = true; // Yazma yerini kilitler
+        }
+    } else {
+        // İsim temizse girişe izin ver
+        oyunaBaslat(isim);
+    }
+}
